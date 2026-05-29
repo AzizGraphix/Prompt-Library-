@@ -201,9 +201,43 @@ function loadDB() {
     if (raw) {
       state = JSON.parse(raw);
       // Validate schema properties
-      if (!state.categories) state.categories = [];
-      if (!state.folders) state.folders = {};
-      if (!state.prompts) state.prompts = {};
+      if (!state.categories || !Array.isArray(state.categories)) {
+        state.categories = [];
+      } else {
+        state.categories = state.categories.filter(c => typeof c === 'string' && c.trim() !== '');
+      }
+      if (!state.folders || typeof state.folders !== 'object') {
+        state.folders = {};
+      }
+      if (!state.prompts || typeof state.prompts !== 'object') {
+        state.prompts = {};
+      }
+      
+      // Migrate and normalize all prompts
+      let needsSave = false;
+      Object.keys(state.prompts).forEach(pid => {
+        const p = state.prompts[pid];
+        if (p) {
+          if (!p.keywords || !Array.isArray(p.keywords)) {
+            p.keywords = [];
+            needsSave = true;
+          } else {
+            const cleanKw = p.keywords.filter(kw => typeof kw === 'string' && kw.trim() !== '');
+            if (cleanKw.length !== p.keywords.length) {
+              p.keywords = cleanKw;
+              needsSave = true;
+            }
+          }
+          if (p.title === undefined || p.title === null) { p.title = ''; needsSave = true; }
+          if (p.text === undefined || p.text === null) { p.text = ''; needsSave = true; }
+          if (p.category === undefined || p.category === null) { p.category = 'General'; needsSave = true; }
+          if (p.folderId === undefined || p.folderId === null) { p.folderId = ''; needsSave = true; }
+          if (p.usageCount === undefined || p.usageCount === null) { p.usageCount = 0; needsSave = true; }
+        }
+      });
+      if (needsSave) {
+        saveDB();
+      }
     } else {
       // Seed Database
       state = JSON.parse(JSON.stringify(SEED_DATA));
@@ -473,7 +507,7 @@ function handleSidebarAddNewCategory(e) {
   
   if (catName === '') return;
   
-  if (state.categories.some(c => c.toLowerCase() === catName.toLowerCase())) {
+  if (state.categories.some(c => typeof c === 'string' && c.toLowerCase() === catName.toLowerCase())) {
     showToast("Category name already exists!", "error");
     return;
   }
@@ -482,6 +516,7 @@ function handleSidebarAddNewCategory(e) {
   input.value = '';
   saveDB();
   renderSidebar();
+  renderMain();
   showToast(`Category "${catName}" added successfully.`);
 }
 
@@ -590,11 +625,11 @@ function renderHomeDashboard() {
       <p class="text-sm text-slate-400">No prompts in your library yet. Create your first prompt to get started!</p>
     `;
   } else {
-    topPromptsContainer.className = "grid grid-cols-1 md:grid-cols-2 gap-4.5 animate-slide-up";
+    topPromptsContainer.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4.5 animate-slide-up";
     
     sortedByPopularity.forEach((prompt, idx) => {
       const gradient = CATEGORY_GRADIENTS[prompt.category] || CATEGORY_GRADIENTS["Default"];
-      const keywordsHTML = prompt.keywords.map(kw => `
+      const keywordsHTML = (prompt.keywords || []).map(kw => `
         <span class="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-md bg-slate-850 border border-slate-850 text-slate-450">${sanitizeHTML(kw)}</span>
       `).join('');
       
@@ -788,9 +823,9 @@ function renderLibraryGrid() {
   if (filters.searchQuery.trim() !== '') {
     const q = filters.searchQuery.toLowerCase();
     promptsList = promptsList.filter(p => 
-      p.title.toLowerCase().includes(q) || 
-      p.text.toLowerCase().includes(q) || 
-      p.keywords.some(kw => kw.toLowerCase().includes(q))
+      (p.title || '').toLowerCase().includes(q) || 
+      (p.text || '').toLowerCase().includes(q) || 
+      (p.keywords || []).some(kw => typeof kw === 'string' && kw.toLowerCase().includes(q))
     );
   }
   
@@ -812,7 +847,7 @@ function renderLibraryGrid() {
     <h3 class="text-xs font-bold text-slate-550 uppercase tracking-widest mb-4 flex items-center gap-2">
       <i data-lucide="terminal" class="w-4 h-4 text-slate-500 animate-pulse"></i> Prompts (${promptsList.length})
     </h3>
-    <div id="prompts-inline-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 animate-slide-up duration-400"></div>
+    <div id="prompts-inline-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 animate-slide-up duration-400"></div>
   `;
   container.appendChild(promptsWrapper);
   
@@ -828,14 +863,14 @@ function renderLibraryGrid() {
       <p class="text-xs text-slate-500 mt-1 max-w-sm">Try widening your search keywords, clear category filters, or write a brand new prompt inside this container.</p>
     `;
   } else {
-    promptsGrid.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 animate-slide-up";
+    promptsGrid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 animate-slide-up";
     
     promptsList.forEach(prompt => {
       const gradient = CATEGORY_GRADIENTS[prompt.category] || CATEGORY_GRADIENTS["Default"];
       const isStarred = prompt.favorite;
       const isSelected = selectedPrompts.has(prompt.id);
       
-      const keywordsHTML = prompt.keywords.map(kw => `
+      const keywordsHTML = (prompt.keywords || []).map(kw => `
         <span class="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-md bg-slate-850 border border-slate-850 text-slate-450">${sanitizeHTML(kw)}</span>
       `).join('');
       
@@ -1252,9 +1287,9 @@ function openPromptModal(promptId = null) {
     // Fill values
     const prompt = state.prompts[promptId];
     if (prompt) {
-      document.getElementById('prompt_title_input').value = prompt.title;
-      document.getElementById('prompt_text_area').value = prompt.text;
-      document.getElementById('prompt_keywords_input').value = prompt.keywords.join(', ');
+      document.getElementById('prompt_title_input').value = prompt.title || '';
+      document.getElementById('prompt_text_area').value = prompt.text || '';
+      document.getElementById('prompt_keywords_input').value = (prompt.keywords || []).join(', ');
       
       // Handle selectors
       const destSelector = document.getElementById('prompt_destination_select');
@@ -1596,6 +1631,12 @@ function setupGeneralInterfaceListeners() {
 function bootstrapApplication() {
   // Load local state from container
   loadDB();
+  
+  // Default collapse state on mobile viewports
+  if (window.innerWidth < 768) {
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar) sidebar.classList.add('sidebar-collapsed');
+  }
   
   // Setup interface listening events
   setupGeneralInterfaceListeners();

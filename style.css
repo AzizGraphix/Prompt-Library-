@@ -73,6 +73,14 @@
   margin-left: -16rem; /* Match sidebar w-64 */
 }
 
+#main-content-canvas {
+  transition: padding-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#sidebar.sidebar-collapsed ~ #main-content-canvas {
+  padding-left: 0 !important;
+}
+
 /* Highlight style for compiled variables in green */
 .compiled-var-highlight {
   background-color: rgba(34, 197, 94, 0.15); /* light green background */
