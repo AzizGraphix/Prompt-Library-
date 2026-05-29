@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Library Pro - Smart Edition</title>
+    <!-- Google Fonts for perfect Bento Theme Typography Pairing -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS dynamic styling CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+              display: ['"Space Grotesk"', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace'],
+            },
+            colors: {
+              slate: {
+                850: '#151f32',
+                950: '#090d16',
+                970: '#060a11'
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <!-- Custom Style Sheet linking -->
+    <link rel="stylesheet" href="/style.css" />
+    <!-- Lucide Icon system for vector typography icon rendering -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden">
+
+    <!-- Overall Toaster System Alerts -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[100] flex flex-col gap-2.5 pointer-events-none max-w-sm"></div>
+
+    <!-- Master Scaffold Block of Interface Layout Structure -->
+    <div class="flex min-h-screen w-full relative">
+      
+      <!-- ================= LEFT SIDEBAR ================= -->
+      <aside id="sidebar" class="w-64 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 fixed inset-y-0 left-0 z-40 transform translate-x-0 transition-transform duration-300">
+        
+        <!-- Sidebar Title Headers -->
+        <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center border border-indigo-400/30 shadow-indigo-500/10 shadow-lg">
+              <i data-lucide="book-open" class="w-5 h-5 text-white animate-pulse"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold text-indigo-400 tracking-widest uppercase block leading-none">Smart Library</span>
+              <h1 class="text-sm font-extrabold text-slate-100 tracking-tight mt-1">Library Pro</h1>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overall State Statistics Summaries -->
+        <div class="px-5 py-4 border-b border-slate-800/60 bg-slate-955/40">
+          <span class="text-[10px] font-bold text-slate-500 tracking-wider uppercase block mb-2.5">Quick Counter Metrics</span>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-2.5 bg-slate-850 border border-slate-800/80 rounded-xl">
+              <span class="text-[10px] font-semibold text-slate-500 block">Total Prompts</span>
+              <span id="sidebar-count-prompts" class="text-md font-bold text-slate-200 mt-0.5">0</span>
+            </div>
+            <div class="p-2.5 bg-slate-850 border border-slate-800/80 rounded-xl">
+              <span class="text-[10px] font-semibold text-slate-500 block">Folders</span>
+              <span id="sidebar-count-folders" class="text-md font-bold text-slate-200 mt-0.5">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Links Modules -->
+        <nav class="p-4 flex flex-col gap-1.5 border-b border-slate-800/60">
+          <span class="text-[10px] font-bold text-slate-500 tracking-wider uppercase block px-1 mb-1">Navigation</span>
+          
+          <div id="nav-home" onclick="changeView('home')" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-800 text-indigo-400 font-medium transition-all group cursor-pointer">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-indigo-400"></i>
+            <span class="text-sm">Home Dashboard</span>
+          </div>
+          
+          <div id="nav-favorites" onclick="selectFavoriteShortcut()" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all cursor-pointer group">
+            <i data-lucide="star" class="w-4 h-4 text-slate-500 group-hover:text-indigo-400 group-hover:scale-105 transition-all"></i>
+            <span class="text-sm">Favorites Library</span>
+          </div>
+        </nav>
+
+        <!-- Categories Section Area -->
+        <div class="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between px-1 mb-1.5">
+            <span class="text-[10px] font-bold text-slate-500 tracking-wider uppercase">Prompts Categories</span>
+            <span class="text-[10px] text-slate-600 font-mono font-bold uppercase rounded bg-slate-800 px-1 py-0.5">List</span>
+          </div>
+          
+          <ul id="sidebar-categories-list" class="flex flex-col gap-1">
+            <!-- Populated dynamically via script -->
+          </ul>
+        </div>
+
+        <!-- Add Category Form at bottom -->
+        <div class="p-4 border-t border-slate-800 bg-slate-900/60 mt-auto">
+          <form onsubmit="handleSidebarAddNewCategory(event)" class="flex flex-col gap-2">
+            <label for="new-category-input" class="text-[10px] font-bold text-slate-500 tracking-wider uppercase block px-1">Create Category</label>
+            <div class="relative flex items-center">
+              <input id="new-category-input" type="text" placeholder="Add custom label..." class="w-full text-xs bg-slate-950 text-slate-100 px-3 py-2.5 rounded-xl border border-slate-800 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-600 font-medium font-sans pr-8" />
+              <button type="submit" class="absolute right-2 text-indigo-400 hover:text-indigo-200 transition-colors p-1 cursor-pointer" title="Add category">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </aside>
+
+      <!-- ================= MAIN SCROLLABLE DASHBOARD AREA ================= -->
+      <div id="main-content-canvas" class="flex-1 flex flex-col pl-64 min-w-0 transition-all duration-300">
+        
+        <!-- ================= TOP MAIN HEADER ================= -->
+        <header class="h-16 bg-slate-900/40 backdrop-blur-md border-b border-slate-800/70 py-4 px-6 flex items-center justify-between sticky top-0 z-30">
+          
+          <!-- Left side controls: Sidebar toggle icon + Breadcrumbs -->
+          <div class="flex items-center gap-4">
+            <button id="sidebar-toggle-trigger" class="p-2 border border-slate-800 rounded-xl bg-slate-905 hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-colors cursor-pointer shrink-0" title="Collapse Sidebar">
+              <i data-lucide="menu" class="w-4 h-4"></i>
+            </button>
+            
+            <div id="breadcrumbs-container" class="flex items-center gap-1.5 text-xs text-slate-400 font-semibold uppercase tracking-wider">
+              <!-- Rendered Dynamically -->
+            </div>
+          </div>
+
+          <!-- Right side controls: Search bar + Utilities dropdown + Import-Export Buttons -->
+          <div class="flex items-center gap-4 min-w-0 max-w-xl flex-1 justify-end">
+            
+            <!-- Realtime Search bar with CMD + F / CTRL + F badge -->
+            <div class="relative w-full max-w-xs group hidden sm:block">
+              <input id="overall-search-raw-input" type="text" placeholder="Search prompts or keywords..." class="w-full text-sm bg-slate-950 text-slate-200 px-3 py-2.5 rounded-xl pl-9 pr-14 border border-slate-800/80 focus:border-indigo-500 hover:border-slate-705 outline-none focus:ring-1 focus:ring-indigo-500/50 transition-all" />
+              <div class="absolute left-3 top-3 text-slate-550 group-focus-within:text-indigo-400 transition-colors">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </div>
+              <span class="absolute right-2.5 top-2.5 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-750 text-slate-400 text-[10px] font-mono leading-none flex items-center select-none cursor-pointer hover:bg-slate-700" title="Shortcut CTRL + F font">
+                Ctrl+F
+              </span>
+            </div>
+
+            <!-- Dynamic sorting selector dropdown -->
+            <div class="flex items-center shrink-0">
+              <select id="overall-sorting-select" class="bg-slate-900 text-slate-300 text-xs px-3 py-2 rounded-xl border border-slate-800 focus:border-indigo-500 outline-none hover:bg-slate-800 cursor-pointer transition-colors max-w-[150px]">
+                <option value="default">Sort: Default</option>
+                <option value="popular">Most Popular</option>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="recently_added">Recently Added</option>
+              </select>
+            </div>
+
+            <!-- Import - Export database toolbar links -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-export-db" class="p-2 bg-slate-900 border border-slate-800 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-slate-100 cursor-pointer transition-colors" title="Export Database Backup JSON">
+                <i data-lucide="download" class="w-4 h-4"></i>
+              </button>
+              
+              <!-- Hidden restore input triggers -->
+              <label for="importFile" class="p-2 bg-slate-900 border border-slate-800 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-slate-100 cursor-pointer transition-colors" title="Restore Database JSON Backup">
+                <i data-lucide="upload" class="w-4 h-4 col-indigo-400"></i>
+              </label>
+              <input type="file" id="importFile" class="hidden" accept=".json" />
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <!-- New Folder Button -->
+              <button onclick="openAddFolderModal()" class="p-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/20 text-indigo-400 rounded-xl flex items-center justify-center cursor-pointer transition-all" title="Create New Folder">
+                <i data-lucide="folder-plus" class="w-4.5 h-4.5"></i>
+              </button>
+              <!-- Global Prompt Modal trigger button -->
+              <button onclick="openPromptModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs flex items-center gap-2 cursor-pointer shadow-indigo-600/15 shadow-lg active:scale-95 transition-all">
+                <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
+                <span class="hidden md:inline">New Prompt</span>
+              </button>
+            </div>
+
+          </div>
+
+        </header>
+
+        <!-- ================= MAIN INNER VIEWPORT CANVAS ================= -->
+        <main class="flex-1 p-6 z-10 w-full max-w-7xl mx-auto overflow-y-auto">
+          
+          <!-- ================= VIEW 1: HOME DASHBOARD CONTAINER ================= -->
+          <div id="view-home-dashboard" class="flex flex-col gap-8 animate-fade-in hidden">
+            
+            <!-- Dashboard Quick Welcome Banner -->
+            <div class="relative overflow-hidden p-6 md:p-8 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+              <!-- Dynamic background visual glow -->
+              <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-indigo-500/5 blur-3xl pointer-events-none"></div>
+              
+              <div class="flex items-start gap-4">
+                <div class="p-4 rounded-2xl bg-indigo-950 border border-indigo-850/60 text-indigo-400 hidden sm:block">
+                  <i data-lucide="sparkles" class="w-8 h-8 animate-pulse text-indigo-400"></i>
+                </div>
+                <div>
+                  <h2 class="text-xl md:text-2xl font-bold tracking-tight text-slate-100 font-sans">Welcome to Library Pro</h2>
+                  <p class="text-xs md:text-sm text-slate-400 leading-relaxed mt-1.5 max-w-xl">
+                    Your dynamic client-side hub for optimizing, filtering, and compiling intelligent AI prompt templates. Everything is saved securely inside your browser's local sandbox storage.
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <button onclick="changeView('library')" class="px-4.5 py-2.5 rounded-xl border border-slate-750/70 hover:border-slate-600 text-slate-300 hover:text-white bg-slate-950/45 text-xs font-semibold cursor-pointer flex items-center gap-2 hover:bg-slate-900 active:scale-95 transition-all">
+                  <i data-lucide="library" class="w-4 h-4"></i> Browse Library
+                </button>
+                <button onclick="openPromptModal()" class="px-4.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer shadow-indigo-600/10 shadow-lg flex items-center gap-2 active:scale-95 transition-all">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Create Prompt
+                </button>
+              </div>
+            </div>
+
+            <!-- Stat Cards Row (Total prompts, Total folders, Total categories, Copies count) -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              
+              <!-- Stat Card 1 -->
+              <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-md relative group hover:border-slate-700/80 hover:bg-slate-900/80 transition-all duration-300">
+                <div class="flex items-center justify-between mb-3 text-slate-400">
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 font-display">Total Prompts</span>
+                  <div class="p-2 rounded-xl bg-indigo-950/40 border border-indigo-900/30 text-indigo-400">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <h3 id="stat-total-prompts" class="text-3xl font-bold text-slate-100 tracking-tight leading-none font-display">0</h3>
+                <span class="text-[10px] text-slate-500 mt-2 block font-medium">Assets configured inside storage</span>
+              </div>
+
+              <!-- Stat Card 2 -->
+              <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-md relative group hover:border-slate-700/80 hover:bg-slate-900/80 transition-all duration-300">
+                <div class="flex items-center justify-between mb-3 text-slate-400">
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 font-display">Folders</span>
+                  <div class="p-2 rounded-xl bg-indigo-950/40 border border-indigo-900/30 text-indigo-400">
+                    <i data-lucide="folder" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <h3 id="stat-total-folders" class="text-3xl font-bold text-slate-100 tracking-tight leading-none font-display">0</h3>
+                <span class="text-[10px] text-slate-500 mt-2 block font-medium">Classified system subdirectories</span>
+              </div>
+
+              <!-- Stat Card 3 -->
+              <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-md relative group hover:border-slate-700/80 hover:bg-slate-900/80 transition-all duration-300">
+                <div class="flex items-center justify-between mb-3 text-slate-400">
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 font-display">Active Categories</span>
+                  <div class="p-2 rounded-xl bg-indigo-950/40 border border-indigo-900/30 text-indigo-400">
+                    <i data-lucide="tag" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <h3 id="stat-total-categories" class="text-3xl font-bold text-slate-100 tracking-tight leading-none font-display">0</h3>
+                <span class="text-[10px] text-slate-500 mt-2 block font-medium">Unique primary classification labels</span>
+              </div>
+
+              <!-- Stat Card 4 -->
+              <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-md relative group hover:border-slate-700/80 hover:bg-slate-900/80 transition-all duration-300">
+                <div class="flex items-center justify-between mb-3 text-slate-400">
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 font-display">Copies Count</span>
+                  <div class="p-2 rounded-xl bg-indigo-950/40 border border-indigo-900/30 text-indigo-400">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <h3 id="stat-total-interactions" class="text-3xl font-bold text-slate-100 tracking-tight leading-none font-display">0</h3>
+                <span class="text-[10px] text-slate-500 mt-2 block font-medium">Overall clipboard transfer stats</span>
+              </div>
+
+            </section>
+
+            <!-- Bento Content Layout Grid Grid of Top Prompts & Categories Overview -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              
+              <!-- Left Bento Item: Top Used Prompts (Takes 8 columns) -->
+              <section class="lg:col-span-8 flex flex-col gap-4">
+                
+                <!-- Section Header -->
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-1">
+                  <div>
+                    <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest block font-sans">Most Copied</span>
+                    <h3 class="text-lg font-bold text-slate-200 mt-0.5 tracking-tight flex items-center gap-2 font-display">
+                      <span class="w-1.5 h-6 bg-indigo-500 rounded-full"></span> Top Used Prompts
+                    </h3>
+                  </div>
+                  <button onclick="changeView('library')" class="text-xs text-indigo-400 hover:text-indigo-300 font-bold transition-all flex items-center gap-1">
+                    View All <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+
+                <!-- Prompts dynamic top display container -->
+                <div id="dashboard-top-prompts-grid">
+                  <!-- Loaded dynamically via script.js -->
+                </div>
+
+              </section>
+
+              <!-- Right Bento Item: Categories Overview & Health (Takes 4 columns) -->
+              <section class="lg:col-span-4 flex flex-col gap-4">
+                
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-1">
+                  <div>
+                    <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest block font-sans">Metrics breakdown</span>
+                    <h3 class="text-lg font-bold text-slate-200 mt-0.5 tracking-tight flex items-center gap-2 font-display">
+                      <span class="w-1.5 h-6 bg-emerald-500 rounded-full"></span> Category Pulse
+                    </h3>
+                  </div>
+                </div>
+
+                <!-- Grid map list container -->
+                <div id="dashboard-categories-overview-grid">
+                  <!-- Loaded dynamically via script.js -->
+                </div>
+
+              </section>
+
+            </div>
+
+          </div>
+
+          <!-- ================= VIEW 2: LIBRARY FILTERED GRID CANVAS ================= -->
+          <div id="view-library-grid" class="flex flex-col gap-6 animate-fade-in hidden">
+            
+            <!-- Quick Category/Filter Indicator Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between py-3.5 px-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 gap-4">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="p-2.5 rounded-xl bg-slate-850 text-indigo-400 border border-slate-800">
+                  <i data-lucide="sliders" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Active Filters scope</span>
+                  <div class="flex items-center gap-2 mt-1 min-w-0">
+                    <span class="text-sm font-bold text-slate-200 truncate">Configured Workspace</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Filter Clear & Reset utilities button -->
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openPromptModal()" class="px-3.5 py-2 hover:bg-indigo-700 hover:text-white bg-indigo-600 border border-indigo-500 rounded-xl text-white text-xs font-semibold cursor-pointer select-none transition-all flex items-center gap-2 shadow-indigo-600/10">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Add Prompt
+                </button>
+                <button onclick="clearFilters()" class="px-3.5 py-2 hover:bg-slate-800 bg-slate-900 border border-slate-800 rounded-xl text-slate-400 hover:text-slate-200 text-xs font-semibold cursor-pointer select-none transition-all flex items-center gap-1.5">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Reset Workspace
+                </button>
+              </div>
+            </div>
+
+            <!-- Dynamic content listing space -->
+            <div id="library-contents" class="flex flex-col gap-6">
+              <!-- Replaced via script with Folders and interactive Prompt Cards grid -->
+            </div>
+
+          </div>
+
+        </main>
+
+        <!-- ================= FLOATING BULK ACTIONS TOOLBAR ================= -->
+        <div id="bulk-actions-toolbar" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/95 backdrop-blur-md border border-indigo-500/20 shadow-2xl shadow-indigo-500/5 px-6 py-4 rounded-2xl flex flex-col md:flex-row items-center gap-4 z-50 text-white translate-y-24 opacity-0 pointer-events-none transition-all duration-300 ease-out max-w-2xl w-[90%]">
+          
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="p-2 rounded-xl bg-indigo-950/60 text-indigo-400 border border-indigo-900/50">
+              <i data-lucide="check-square" class="w-5 h-5 animate-bounce"></i>
+            </div>
+            <div>
+              <span id="bulk-selected-count" class="text-sm font-bold text-slate-100 block">0 items selected</span>
+              <span class="text-[10px] text-slate-500 block">Actions operate on checked prompt assets</span>
+            </div>
+          </div>
+
+          <div class="w-px h-8 bg-slate-800 hidden md:block shrink-0"></div>
+
+          <!-- Actions Area -->
+          <div class="flex items-center flex-wrap gap-2.5 w-full justify-end">
+            
+            <!-- Target Move Selection Box Dropdown -->
+            <div class="flex items-center">
+              <select id="bulk-dest-selector" class="bg-indigo-952 bg-slate-950 hover:bg-slate-900 text-slate-300 text-xs px-3 py-2 border border-slate-800/80 rounded-xl outline-none focus:border-indigo-500 transition-colors cursor-pointer w-44">
+                <option value="" disabled selected>Move selected to...</option>
+                <!-- Filled dynamically with Categories and Folders -->
+              </select>
+            </div>
+
+            <button onclick="executeBulkMove()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-lg shadow-indigo-600/10">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i> Apply Move
+            </button>
+
+            <button onclick="executeBulkDelete()" class="px-3 py-2 bg-rose-950/55 hover:bg-rose-900 text-rose-300 border border-rose-900/35 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete Selected
+            </button>
+
+            <button onclick="bulkClearSelections()" class="px-3 py-2 bg-slate-800 hover:bg-slate-705 text-slate-400 hover:text-slate-100 rounded-xl text-xs font-bold transition-all cursor-pointer">
+              Clear
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- Space padding below for scroll tolerance on cards -->
+        <div class="h-16 shrink-0 pointer-events-none"></div>
+
+      </div>
+
+    </div>
+
+    <!-- ========================================== MODALS SPACE SYSTEM ========================================== -->
+
+    <!-- ================= ADD / EDIT PROMPT DIALOG ================= -->
+    <div id="prompt-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 hidden">
+      <div class="bg-slate-900 border border-slate-800 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-modal-enter max-h-[90vh] flex flex-col">
+        
+        <!-- Modal Heading -->
+        <div class="p-5 border-b border-slate-800 flex items-center justify-between col-indigo-400 bg-slate-900/50 shrink-0">
+          <div class="flex items-center gap-2">
+            <div class="p-1.5 rounded-lg bg-indigo-955 text-indigo-400">
+              <i data-lucide="edit-3" class="w-5 h-5"></i>
+            </div>
+            <h2 id="prompt-modal-title" class="text-md font-bold text-slate-100 tracking-tight">Create New Prompt Asset</h2>
+          </div>
+          <button onclick="closePromptModal()" class="text-slate-500 hover:text-slate-200 p-1 rounded-xl bg-slate-850 hover:bg-slate-800 cursor-pointer transition-colors" title="Close modal">
+            <i data-lucide="x" class="w-4.5 h-4.5"></i>
+          </button>
+        </div>
+
+        <!-- Form Scroll Contents -->
+        <form onsubmit="handlePromptFormSubmit(event)" class="overflow-y-auto flex-1 p-6 flex flex-col gap-5">
+          
+          <!-- Column 1: Title -->
+          <div class="flex flex-col gap-1.5">
+            <label for="prompt_title_input" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Prompt Title</label>
+            <input id="prompt_title_input" type="text" placeholder="e.g. SEO Longform Blog Blueprint" required class="w-full text-sm bg-slate-950 text-slate-200 px-4 py-3 rounded-xl border border-slate-800 focus:border-indigo-500 outline-none hover:border-slate-750 transition-all focus:ring-1 focus:ring-indigo-500/50" />
+          </div>
+
+          <!-- Column 2: Prompt Script Content Text -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex justify-between items-center">
+              <label for="prompt_text_area" class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">Prompt Text content</label>
+              <span class="text-[10px] text-indigo-400 font-mono font-bold bg-indigo-950/60 px-1.5 py-0.5 rounded border border-indigo-900/50">Tip: Use [brackets] for compilation placeholders</span>
+            </div>
+            <textarea id="prompt_text_area" rows="6" placeholder="Write or paste your prompt content here. Use square brackets like [language] or [topic] to create smart variables that users can compile in real-time." required class="w-full text-sm bg-slate-950 text-slate-200 p-4 rounded-xl border border-slate-800 focus:border-indigo-500 outline-none hover:border-slate-750 font-mono leading-relaxed transition-all focus:ring-1 focus:ring-indigo-500/50"></textarea>
+          </div>
+
+          <!-- Key Metadata: Keywords CSV tags and destination -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            <div class="flex flex-col gap-1.5">
+              <label for="prompt_keywords_input" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Keywords (Comma-separated)</label>
+              <input id="prompt_keywords_input" type="text" placeholder="e.g., SEO, Blog, Copy, Outline" class="w-full text-sm bg-slate-950 text-slate-200 px-4 py-3 rounded-xl border border-slate-800 focus:border-indigo-500 outline-none hover:border-slate-750 transition-all focus:ring-1 focus:ring-indigo-500/50" />
+              <span class="text-[9px] text-slate-500 font-medium">Add up to 5 simple keywords separated by commas</span>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="prompt_destination_select" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Destination (Category/Folder)</label>
+              <select id="prompt_destination_select" required class="w-full text-sm bg-slate-950 text-slate-200 px-4 py-3 border border-slate-800 rounded-xl outline-none focus:border-indigo-500 hover:border-slate-755 cursor-pointer transition-colors">
+                <!-- Sourced dynamically inside script -->
+              </select>
+              <span class="text-[9px] text-slate-500 font-medium font-sans">Associates the prompt to a target folder or root category</span>
+            </div>
+
+          </div>
+
+          <!-- Column 3: Custom Reference Image Upload with canvas compression -->
+          <div class="flex flex-col gap-1.5">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Reference Card Banner</span>
+            
+            <div id="image-upload-wrapper" class="image-upload-area relative cursor-pointer p-5 rounded-2xl bg-slate-950 border-2 border-dashed border-slate-800 hover:border-indigo-500 hover:bg-slate-900/30 flex flex-col items-center justify-center text-center transition-all">
+              <input type="file" id="prompt_image_file" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" accept="image/*" />
+              
+              <div class="flex flex-col items-center gap-1.5">
+                <div class="p-3 bg-slate-900 rounded-full border border-slate-800 text-indigo-400 group-hover:scale-110 transition-transform">
+                  <i data-lucide="cloud-lightning" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <span class="text-xs font-bold text-slate-300 block">Drag reference banner here, or <strong class="text-indigo-400">browse folders</strong></span>
+                  <span class="text-[10px] text-slate-500 block mt-1">Automatic canvas compression adjusts width to max 800px immediately</span>
+                </div>
+              </div>
+
+            </div>
+
+            <div id="image-preview-thumbnail-area" class="flex items-center gap-4 mt-1">
+              <div class="p-2 bg-slate-900 border border-slate-800 rounded-xl mb-1 text-slate-500">
+                <i data-lucide="image-off" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs text-slate-500 font-semibold select-none">No custom reference image uploaded.</span>
+            </div>
+
+          </div>
+
+          <!-- Bottom controls -->
+          <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800/80 shrink-0">
+            <button type="button" onclick="closePromptModal()" class="px-5 py-2.5 rounded-xl border border-slate-750/70 hover:border-slate-600 text-slate-300 bg-slate-950/20 text-xs font-bold cursor-pointer hover:bg-slate-850 active:scale-95 transition-all">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer shadow-indigo-600/10 active:scale-95 transition-all flex items-center gap-2">
+              <i data-lucide="arrow-right-to-line" class="w-4 h-4 shrink-0 text-indigo-300"></i>
+              <span id="prompt-submit-text">Add Custom Prompt</span>
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+    <!-- ================= ADD NEW FOLDER DIALOG ================= -->
+    <div id="folder-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 hidden">
+      <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-modal-enter">
+        
+        <div class="p-5 border-b border-slate-800 flex items-center justify-between col-indigo-400 shrink-0">
+          <div class="flex items-center gap-2">
+            <div class="p-1.5 rounded-lg bg-indigo-950 text-indigo-400">
+              <i data-lucide="folder-plus" class="w-5 h-5"></i>
+            </div>
+            <h2 class="text-md font-bold text-slate-100 tracking-tight">Create Directory folder</h2>
+          </div>
+          <button onclick="closeFolderModal()" class="text-slate-500 hover:text-slate-200 p-1.5 rounded-xl bg-slate-850 hover:bg-slate-800 cursor-pointer transition-colors" title="Close">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form onsubmit="handleFolderFormSubmit(event)" class="p-5 flex flex-col gap-4">
+          
+          <div class="flex flex-col gap-1.5">
+            <label for="folder_name_input" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Folder Title</label>
+            <input id="folder_name_input" type="text" placeholder="e.g. Email Newsletters" required class="w-full text-sm bg-slate-950 text-slate-200 px-3.5 py-3 rounded-xl border border-slate-800 focus:border-indigo-500 outline-none transition-all focus:ring-1 focus:ring-indigo-500/50" />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="folderCategorySelect" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Host Category Connection</label>
+            <select id="folderCategorySelect" required class="w-full text-sm bg-slate-950 text-slate-200 px-3.5 py-3 border border-slate-800 rounded-xl outline-none focus:border-indigo-500 cursor-pointer">
+              <!-- Dynamically populated categories inside script -->
+            </select>
+          </div>
+
+          <!-- Bottom buttons -->
+          <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-800/80 mt-2 shrink-0">
+            <button type="button" onclick="closeFolderModal()" class="px-4.5 py-2.5 rounded-xl border border-slate-750/70 hover:border-slate-600 text-slate-300 text-xs font-bold bg-slate-950/15 cursor-pointer active:scale-95 transition-all">
+              Cancel
+            </button>
+            <button type="submit" class="px-4.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer shadow-indigo-600/10 active:scale-95 transition-all">
+              Add Folder
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+    <!-- ================= DETAILED SMART PREVIEW AND INTERACTIVE TEMPLATE COMPILE MODAL ================= -->
+    <div id="detail-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 hidden">
+      <div class="bg-slate-900 border border-slate-800 w-full max-w-5xl rounded-3xl shadow-2xl overflow-hidden animate-modal-enter max-h-[90vh] flex flex-col">
+        
+        <!-- Modal Heading -->
+        <div class="p-5 border-b border-slate-800 bg-slate-900/50 flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-indigo-950 text-indigo-400 border border-indigo-900/50">
+              <i data-lucide="terminal" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="detail-prompt-title" class="text-md font-extrabold text-slate-100 tracking-tight truncate max-w-[280px]">Prompt Template Detail Viewer</h2>
+                <div id="detail-category-badge">Category</div>
+              </div>
+              <span id="detail-prompt-category" class="text-slate-500 text-xs block mt-0.5">Category</span>
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-2 justify-end">
+            <!-- Edit Trigger Inside Drawer -->
+            <button onclick="handleEditInsideDetailModal()" class="p-2 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white transition-all cursor-pointer flex items-center justify-center gap-2 font-medium text-xs px-3.5 py-2">
+              <i data-lucide="edit-3" class="w-4 h-4"></i> Edit
+            </button>
+            <button onclick="handleDeleteInsideDetailModal()" class="p-2 rounded-xl bg-rose-950/30 hover:bg-rose-900/50 border border-rose-900/30 text-rose-300 hover:text-rose-100 transition-all cursor-pointer flex items-center justify-center gap-1.5 font-medium text-xs px-3.5 py-2">
+              <i data-lucide="trash-2" class="w-4 h-4"></i> Delete
+            </button>
+            <button onclick="closeDetailModal()" class="text-slate-500 hover:text-slate-200 p-2 rounded-xl bg-slate-850 hover:bg-slate-800 cursor-pointer transition-colors" title="Close modal">
+              <i data-lucide="x" class="w-4.5 h-4.5" style="border-radius:12px;"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Double Column Area -->
+        <div class="flex-grow flex flex-col lg:flex-row divide-y lg:divide-y-0 lg:divide-x divide-slate-800 overflow-hidden">
+          
+          <!-- Column A: Left side template fields input creator form -->
+          <div class="w-full lg:w-[40%] p-6 overflow-y-auto flex flex-col gap-6">
+            
+            <div class="border-b border-slate-800/80 pb-3">
+              <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                <i data-lucide="sliders" class="w-4 h-4 text-indigo-400"></i> Smart Template Variables
+              </h4>
+              <p class="text-[11px] text-slate-550 block mt-1 leading-normal font-sans">Fill bracket variables in this frame. Output below in real-time compilations:</p>
+            </div>
+
+            <div id="template-inputs-collector" class="flex flex-col gap-4">
+              <!-- Dynamically populated text boxes per bracket variable found -->
+            </div>
+
+          </div>
+
+          <!-- Column B: Right side rendering preview outputs container -->
+          <div class="w-full lg:w-[60%] p-6 overflow-y-auto bg-slate-950/30 flex flex-col justify-between gap-6">
+            
+            <div class="flex-1 flex flex-col">
+              
+              <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4 shrink-0">
+                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                  <i data-lucide="notebook-tabs" class="w-4 h-4 text-indigo-400"></i> Compile Live output preview
+                </h4>
+                <div class="flex items-center gap-1.5 text-slate-500 font-bold text-xs bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
+                  <i data-lucide="copy" class="w-3.5 h-3.5 text-indigo-400"></i> Compiled Copies: <strong id="detail-prompt-use-count" class="text-slate-300 ml-1">0</strong>
+                </div>
+              </div>
+
+              <!-- Content panel -->
+              <div id="template-live-compiled-preview" class="flex-1 w-full p-5 bg-slate-950/85 border border-slate-850 rounded-2xl text-slate-300 font-mono text-xs overflow-y-auto leading-relaxed select-all">
+                <!-- Live-compiled code text loads dynamically with color-marked green highlights -->
+              </div>
+
+            </div>
+
+            <!-- Detail Action Toolbars -->
+            <div class="pt-4 border-t border-slate-800 flex items-center justify-end gap-3 shrink-0">
+              <button onclick="closeDetailModal()" class="px-5 py-3 rounded-xl border border-slate-750/70 hover:border-slate-600 text-slate-300 text-xs font-semibold hover:bg-slate-850 active:scale-95 transition-all">
+                Close Viewer
+              </button>
+              <button onclick="handleCopyCompiledOutput()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer shadow-indigo-600/15 shadow-xl active:scale-95 transition-all flex items-center gap-2">
+                <i data-lucide="copy" class="w-4 h-4 shrink-0 text-indigo-300"></i>
+                <span>Copy compiled prompt</span>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Script linking -->
+    <script src="/script.js"></script>
+    <script>
+      // Automatically trigger lucide rendering when document first loads
+      window.addEventListener('load', () => {
+        if (typeof lucide !== 'undefined') {
+          lucide.createIcons();
+        }
+      });
+    </script>
+  </body>
+</html>

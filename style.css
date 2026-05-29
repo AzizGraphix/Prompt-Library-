@@ -1,0 +1,196 @@
+/* Custom CSS animations and smooth styling for Library Pro - Smart Edition */
+
+/* General Styles and Variables */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-modal-enter {
+  animation: modalEnter 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Scrollbar Customization */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f172a; /* matches slate-900 */
+}
+
+::-webkit-scrollbar-thumb {
+  background: #334155; /* matches slate-700 */
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6366f1; /* matches indigo-500 */
+}
+
+/* Custom styles for sidebar transitions */
+#sidebar {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-collapsed {
+  transform: translateX(-100%);
+  margin-left: -16rem; /* Match sidebar w-64 */
+}
+
+/* Highlight style for compiled variables in green */
+.compiled-var-highlight {
+  background-color: rgba(34, 197, 94, 0.15); /* light green background */
+  border-bottom: 2px solid #22c55e; /* green line */
+  color: #4ade80; /* bright light green for dark mode contrast */
+  font-weight: 600;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+/* Image input upload container focus indicators */
+.image-upload-area {
+  border: 2px dashed #334155;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.image-upload-area.dragover {
+  border-color: #6366f1;
+  background-color: rgba(99, 102, 241, 0.1);
+}
+
+/* Star rating icon animation on hover */
+.star-btn svg {
+  transition: transform 0.2s ease, fill 0.2s ease;
+}
+.star-btn:hover svg {
+  transform: scale(1.15);
+}
+
+/* Custom Grid layout overrides for dashboard card entrance offsets */
+.dashboard-card-1 { animation-delay: 50ms; }
+.dashboard-card-2 { animation-delay: 100ms; }
+.dashboard-card-3 { animation-delay: 150ms; }
+.dashboard-card-4 { animation-delay: 200ms; }
+
+/* Custom toggle switch style if needed */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #334155;
+  transition: .3s;
+  border-radius: 24px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .3s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: #6366f1;
+}
+
+input:checked + .slider:before {
+  transform: translateX(20px);
+}
+
+/* Bento Theme Typography & Global Styling Overrides */
+body, button, input, select, textarea {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Space Grotesk', sans-serif;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+code, pre, .font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Sleek Bento Border Card styling */
+.bento-card {
+  background-color: #0b111e; /* slate-950 tone */
+  border: 1px solid #1e293b; /* slate-800 */
+  border-radius: 1rem; /* rounded-2xl */
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bento-card:hover {
+  border-color: #334155; /* slate-700 */
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+  transform: translateY(-2px);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar-track {
+  background: #090d16;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #4f46e5;
+}
+

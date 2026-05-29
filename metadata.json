@@ -1,0 +1,6 @@
+{
+  "name": "Library Pro - Smart Edition",
+  "description": "A premium central hub for organizing folders and prompts, featuring real-time template compiling and advanced filtering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
