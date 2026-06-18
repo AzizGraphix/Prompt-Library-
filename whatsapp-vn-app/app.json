@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "VN Chat",
+    "slug": "whatsapp-virtual-numbers",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A0F1E"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.vnchat.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Allow VN Chat to access your photos to send images.",
+        "NSCameraUsageDescription": "Allow VN Chat to access your camera to take photos."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0A0F1E"
+      },
+      "package": "com.vnchat.app",
+      "permissions": [
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "CAMERA"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow VN Chat to access your photos.",
+          "cameraPermission": "Allow VN Chat to use the camera."
+        }
+      ]
+    ]
+  }
+}
